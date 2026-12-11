@@ -25,6 +25,7 @@ import re
 import os
 import pathlib
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -49,16 +50,26 @@ def wp(method, path, data=None, params=None):
     if params:
         url += "?" + urllib.parse.urlencode(params)
     body = json.dumps(data).encode() if data is not None else None
-    req = urllib.request.Request(url, data=body, method=method)
-    req.add_header("Authorization", f"Basic {AUTH}")
-    req.add_header("Content-Type", "application/json")
-    req.add_header("User-Agent", "grokthumb-wp-post/1.0")
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        msg = e.read().decode(errors="replace")[:800]
-        sys.exit(f"WordPress API error {e.code} on {method} {path}: {msg}")
+    for attempt in range(1, 5):
+        req = urllib.request.Request(url, data=body, method=method)
+        req.add_header("Authorization", f"Basic {AUTH}")
+        req.add_header("Content-Type", "application/json")
+        req.add_header("User-Agent", "grokthumb-wp-post/1.0")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode(errors="replace")[:800]
+            if e.code < 500 and e.code != 429:
+                sys.exit(f"WordPress API error {e.code} on {method} {path}: {msg}")
+            err = f"HTTP {e.code}: {msg[:200]}"
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            err = str(e)
+        if attempt == 4:
+            sys.exit(f"WordPress unreachable on {method} {path} after retries: {err}")
+        wait = 10 * attempt
+        print(f"  retry {attempt} in {wait}s ({err})")
+        time.sleep(wait)
 
 
 def term_ids(taxonomy, names):
@@ -105,10 +116,12 @@ def main():
         if not files:
             break
 
-    if changed:
-        STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
-    else:
+    if not changed:
         print("Nothing new to publish.")
+
+
+def save(state):
+    STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
 
 
 # In Markdown, link to another post by slug: [text](post:the-slug)
@@ -145,11 +158,19 @@ def publish_one(path, state, attempt):
             post = wp("POST", f"posts/{entry['id']}", payload)
             print(f"Updated  #{post['id']} {post['status']:8} {meta['title']}")
         else:
-            payload["status"] = meta.get("status", DEFAULT_STATUS)
-            post = wp("POST", "posts", payload)
-            print(f"Created  #{post['id']} {post['status']:8} {meta['title']}")
+            # Guard against duplicates if an earlier run created it but crashed.
+            existing = wp("GET", "posts", params={"slug": meta["slug"], "status": "any",
+                                                  "context": "edit", "_fields": "id"})
+            if existing:
+                post = wp("POST", f"posts/{existing[0]['id']}", payload)
+                print(f"Matched  #{post['id']} {post['status']:8} {meta['title']}")
+            else:
+                payload["status"] = meta.get("status", DEFAULT_STATUS)
+                post = wp("POST", "posts", payload)
+                print(f"Created  #{post['id']} {post['status']:8} {meta['title']}")
         state[path.name] = {"id": post["id"], "link": post["link"],
                             "slug": meta["slug"], "hash": hash_of(path)}
+        save(state)
         return True
 
 

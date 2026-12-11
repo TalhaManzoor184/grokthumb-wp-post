@@ -34,6 +34,7 @@ jobs:
         run: python scripts/publish.py
 
       - name: Save WordPress post ids
+        if: always()
         run: |
           if [ -n "$(git status --porcelain published.json)" ]; then
             git config user.name "github-actions[bot]"
