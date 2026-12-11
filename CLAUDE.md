@@ -42,6 +42,7 @@ tags: [3-6 lowercase tags]
   - Banner Size Checker: https://grokthumbnails.com/youtube-banner-size-checker/
   - Guides: /guides/youtube-thumbnail-size/, /guides/youtube-thumbnail-best-practices/,
     /guides/how-to-download-youtube-thumbnail/
-- Link earlier blog posts where relevant (see `published.json` for their links).
+- Link earlier blog posts where relevant by slug: `[anchor text](post:the-slug)` (slugs are in
+  `published.json` and each post's front matter). The publisher turns these into real links.
 - End with a "Sources" list of the official pages used.
 - English, plain and friendly, short paragraphs.

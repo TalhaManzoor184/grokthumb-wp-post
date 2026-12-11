@@ -21,6 +21,7 @@ Env: WP_URL (e.g. https://grokthumbnails.com/blog), WP_USER,
 """
 import base64
 import json
+import re
 import os
 import pathlib
 import sys
@@ -90,8 +91,44 @@ def main():
     print(f"Authenticated as {me.get('name')} (roles: {me.get('roles')})")
 
     changed = False
-    for path in sorted(POSTS.glob("*.md")):
+    files = sorted(POSTS.glob("*.md"))
+    # Pass 1 creates/updates posts; pass 2 re-sends the changed posts that use
+    # (post:slug) links, so links to posts created later in pass 1 resolve.
+    for attempt in (1, 2):
+        pending = []
+        for path in files:
+            if publish_one(path, state, attempt):
+                changed = True
+                if attempt == 1 and LINK.search(path.read_text(encoding="utf-8")):
+                    pending.append(path)
+        files = pending
+        if not files:
+            break
+
+    if changed:
+        STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+    else:
+        print("Nothing new to publish.")
+
+
+# In Markdown, link to another post by slug: [text](post:the-slug)
+LINK = re.compile(r"\(post:([a-z0-9-]+)\)")
+HREF = re.compile(r'href="post:([a-z0-9-]+)"')
+
+
+def resolve_links(html, state):
+    def sub(m):
+        for entry in state.values():
+            if entry.get("slug") == m.group(1):
+                return f'href="{WP_URL}/?p={entry["id"]}"'
+        return 'href="https://grokthumbnails.com/blog/"'
+    return HREF.sub(sub, html)
+
+
+def publish_one(path, state, attempt):
+    if True:
         meta, html = parse(path)
+        html = resolve_links(html, state)
         payload = {
             "title": meta["title"],
             "slug": meta["slug"],
@@ -102,8 +139,8 @@ def main():
         }
         entry = state.get(path.name)
         if entry:
-            if entry.get("hash") == hash_of(path):
-                continue
+            if attempt == 1 and entry.get("hash") == hash_of(path):
+                return False
             # Don't change status of an existing post (you may have published it).
             post = wp("POST", f"posts/{entry['id']}", payload)
             print(f"Updated  #{post['id']} {post['status']:8} {meta['title']}")
@@ -111,13 +148,9 @@ def main():
             payload["status"] = meta.get("status", DEFAULT_STATUS)
             post = wp("POST", "posts", payload)
             print(f"Created  #{post['id']} {post['status']:8} {meta['title']}")
-        state[path.name] = {"id": post["id"], "link": post["link"], "hash": hash_of(path)}
-        changed = True
-
-    if changed:
-        STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
-    else:
-        print("Nothing new to publish.")
+        state[path.name] = {"id": post["id"], "link": post["link"],
+                            "slug": meta["slug"], "hash": hash_of(path)}
+        return True
 
 
 def hash_of(path):
