@@ -1,7 +1,7 @@
 # grokthumb-wp-post
 
 Daily blog posts for https://grokthumbnails.com/blog/. Markdown posts in `posts/` are
-sent to WordPress as drafts by GitHub Actions whenever they're pushed to `main`.
+published to WordPress by GitHub Actions (repo variable `WP_STATUS`: `publish` or `draft`) whenever they're pushed to `main`.
 
 ## One-time setup
 
@@ -17,7 +17,7 @@ sent to WordPress as drafts by GitHub Actions whenever they're pushed to `main`.
    | `WP_USER` | the WordPress username |
    | `WP_APP_PASSWORD` | the application password |
 
-   Optional variable (same page, *Variables* tab): `WP_STATUS` = `publish` to skip drafts.
+   Optional variable (same page, *Variables* tab): `WP_STATUS` = `draft` to send drafts instead of publishing.
 
 3. Actions tab → *Publish posts to WordPress* → *Run workflow* to test.
 

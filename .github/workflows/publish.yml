@@ -30,7 +30,7 @@ jobs:
           WP_URL: ${{ secrets.WP_URL }}
           WP_USER: ${{ secrets.WP_USER }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
-          WP_STATUS: ${{ vars.WP_STATUS || 'draft' }}
+          WP_STATUS: ${{ vars.WP_STATUS || 'publish' }}
         run: python scripts/publish.py
 
       - name: Save WordPress post ids

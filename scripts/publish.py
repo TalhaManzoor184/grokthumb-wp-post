@@ -119,6 +119,16 @@ def main():
     if not changed:
         print("Nothing new to publish.")
 
+    # In publish mode, also publish any of our posts still sitting as drafts.
+    if DEFAULT_STATUS == "publish":
+        for name, entry in sorted(state.items()):
+            post = wp("GET", f"posts/{entry['id']}", params={"context": "edit", "_fields": "id,status,link"})
+            if post["status"] == "draft":
+                post = wp("POST", f"posts/{entry['id']}", {"status": "publish"})
+                entry["link"] = post["link"]
+                save(state)
+                print(f"Published #{post['id']} {post['link']}")
+
 
 def save(state):
     STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")

@@ -1,7 +1,8 @@
 # grokthumb-wp-post — daily blog writer for grokthumbnails.com/blog
 
-Pushing a new file to `posts/` on `main` makes GitHub Actions create a **draft** in
-WordPress (`scripts/publish.py`). Talha reviews and publishes drafts himself.
+Pushing a new file to `posts/` on `main` makes GitHub Actions **publish it live** on
+WordPress (`scripts/publish.py`, default; set repo variable `WP_STATUS=draft` to switch back). There is no human
+review step, so every fact must be verified before pushing.
 
 ## Daily routine
 1. Take the first unchecked topic in `topics.md`.
