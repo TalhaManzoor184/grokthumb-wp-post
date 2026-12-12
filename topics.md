@@ -9,7 +9,7 @@ YouTube Thumbnail Size, YouTube Thumbnail Best Practices, How to Download a YouT
 - [x] Can't upload a custom thumbnail on YouTube? Every reason and fix — 2026-12-11
 - [x] YouTube "Test & Compare" thumbnail testing: how it works and how to read results — 2026-12-11
 - [x] Best fonts for YouTube thumbnails (free, readable at small sizes) — 2026-12-11
-- [ ] How many words should a YouTube thumbnail have?
+- [x] How many words should a YouTube thumbnail have? — 2026-12-12
 - [ ] Color contrast in thumbnails: why some thumbnails disappear in the feed
 - [ ] The timestamp overlay problem: keeping text out of the bottom-right corner
 - [ ] JPG vs PNG for YouTube thumbnails: which to export and when
