@@ -12,7 +12,7 @@ YouTube Thumbnail Size, YouTube Thumbnail Best Practices, How to Download a YouT
 - [x] How many words should a YouTube thumbnail have? — 2026-12-12
 - [x] Color contrast in thumbnails: why some thumbnails disappear in the feed — 2026-12-13
 - [x] The timestamp overlay problem: keeping text out of the bottom-right corner — 2026-12-14
-- [ ] JPG vs PNG for YouTube thumbnails: which to export and when
+- [x] JPG vs PNG for YouTube thumbnails: which to export and when — 2026-12-15
 - [ ] How to shrink a thumbnail's file size without visible quality loss
 - [ ] YouTube channel banner size and safe area explained
 - [ ] 12 thumbnail mistakes that quietly lower your click-through rate
