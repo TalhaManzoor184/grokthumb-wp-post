@@ -16,7 +16,7 @@ YouTube Thumbnail Size, YouTube Thumbnail Best Practices, How to Download a YouT
 - [x] How to shrink a thumbnail's file size without visible quality loss — 2026-12-16
 - [x] YouTube channel banner size and safe area explained — 2026-12-29
 - [x] 12 thumbnail mistakes that quietly lower your click-through rate — 2026-12-30
-- [ ] What is a good click-through rate (CTR) on YouTube?
+- [x] What is a good click-through rate (CTR) on YouTube? — 2026-12-31
 - [ ] Faces in thumbnails: when they help and when they don't
 - [ ] Thumbnail ideas for tutorial and how-to channels
 - [ ] Thumbnail ideas for gaming channels
