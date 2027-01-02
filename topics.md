@@ -18,7 +18,7 @@ YouTube Thumbnail Size, YouTube Thumbnail Best Practices, How to Download a YouT
 - [x] 12 thumbnail mistakes that quietly lower your click-through rate — 2026-12-30
 - [x] What is a good click-through rate (CTR) on YouTube? — 2026-12-31
 - [x] Faces in thumbnails: when they help and when they don't — 2027-01-01
-- [ ] Thumbnail ideas for tutorial and how-to channels
+- [x] Thumbnail ideas for tutorial and how-to channels — 2027-01-02
 - [ ] Thumbnail ideas for gaming channels
 - [ ] Podcast thumbnails on YouTube: square vs 16:9
 - [ ] Making YouTube thumbnails on a phone with free apps
